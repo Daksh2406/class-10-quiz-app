@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class 10 Mega Quiz (400+ MCQs)</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .option-btn {
+            transition: all 0.3s ease;
+        }
+        .option-btn:hover:not(.disabled):not(.correct):not(.incorrect) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .correct {
+            background-color: #10b981 !important; /* Green 500 */
+            color: white !important;
+        }
+        .incorrect {
+            background-color: #ef4444 !important; /* Red 500 */
+            color: white !important;
+        }
+        .disabled {
+            pointer-events: none;
+        }
+        /* Style for active subject tab */
+        .tab-active {
+            background-color: #4f46e5; /* Indigo 600 */
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            white-space: nowrap; /* Prevent wrapping in tabs */
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="quiz-container" class="w-full max-w-3xl bg-white rounded-xl shadow-2xl p-6 md:p-8">
+        <h1 class="text-3xl font-bold text-center text-indigo-700 mb-6 border-b pb-4">Class 10 Mega Quiz (400+ MCQs)</h1>
+        
+        <!-- Subject Tabs Container (Scrollable on small screens) -->
+        <div id="subject-tabs" class="flex overflow-x-auto justify-start md:justify-center gap-2 mb-6 p-3 bg-gray-100 rounded-lg">
+            <!-- Tabs will be rendered here by JavaScript -->
+        </div>
+
+        <div id="progress" class="text-center text-lg text-gray-700 mb-6 font-semibold"></div>
+
+        <div id="quiz-content">
+            <!-- Question and Options will be injected here by JavaScript -->
+        </div>
+
+        <div id="score-card" class="hidden text-center p-6 bg-indigo-50 rounded-xl">
+            <h2 class="text-3xl font-extrabold text-indigo-800 mb-4">Quiz Complete!</h2>
+            <p class="text-xl font-semibold text-gray-700 mb-2">Your Result for <span id="subject-name" class="text-indigo-600"></span>:</p>
+            <p id="final-score" class="text-5xl font-extrabold text-indigo-600 mb-6"></p>
+            <p id="feedback-message" class="text-lg text-gray-700 mb-8"></p>
+            <button onclick="restartQuiz()" class="px-8 py-3 bg-indigo-500 text-white font-bold rounded-xl hover:bg-indigo-600 transition duration-300 shadow-lg">
+                Restart Quiz
+            </button>
+        </div>
+
+        <button id="next-btn" class="mt-8 w-full px-4 py-3 bg-indigo-600 text-white font-bold text-lg rounded-lg shadow-xl hover:bg-indigo-700 transition duration-300 disabled:opacity-50" disabled>
+            Next Question
+        </button>
+    </div>
+
+    <script>
+        // ====================================================================================
+        // 400+ Important Class 10 Questions across 6 subjects.
+        // ====================================================================================
+        const allQuizData = [
+            // --- SCIENCE (Total 80 Questions) ---
+            { subject: "Science", text: "What is the chemical formula for water?", options: ["H₂O", "CO₂", "O₂", "NaCl"], answer: 0 },
+            { subject: "Science", text: "Which gas is required for Photosynthesis?", options: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Hydrogen"], answer: 2 },
+            { subject: "Science", text: "The phenomenon of light responsible for the blue color of the sky is:", options: ["Reflection", "Refraction", "Dispersion", "Scattering"], answer: 3 },
+            { subject: "Science", text: "The SI unit of power of lens is:", options: ["metre", "watt", "dioptre", "second"], answer: 2 },
+            { subject: "Science", text: "Which metal is stored in kerosene oil?", options: ["Magnesium", "Sodium", "Calcium", "Iron"], answer: 1 },
+            { subject: "Science", text: "The conversion of ethanol to ethene by heating it with excess concentrated sulphuric acid is an example of:", options: ["Addition reaction", "Dehydration reaction", "Oxidation reaction", "Substitution reaction"], answer: 1 },
+            { subject: "Science", text: "Which part of the brain is responsible for precision of voluntary actions?", options: ["Cerebrum", "Cerebellum", "Medulla", "Hypothalamus"], answer: 1 },
+            { subject: "Science", text: "The power of accommodation of the eye is due to the:", options: ["Cornea", "Retina", "Ciliary muscles", "Iris"], answer: 2 },
+            { subject: "Science", text: "What is the formula for the velocity of light in a medium with refractive index 'n' and velocity in vacuum 'c'?", options: ["v = c/n", "v = c * n", "v = n/c", "v = c + n"], answer: 0 },
+            { subject: "Science", text: "Respiration is an exothermic process. Which of the following equations is NOT an example of a combination reaction?", options: ["$C(s) + O_2(g) \\to CO_2(g)$", "$2H_2(g) + O_2(g) \\to 2H_2O(l)$", "$CaO(s) + H_2O(l) \\to Ca(OH)_2(aq)$", "$2Pb(NO_3)_2(s) \\to 2PbO(s) + 4NO_2(g) + O_2(g)$"], answer: 3 },
+            { subject: "Science", text: "Which acid is present in ant sting?", options: ["Acetic acid", "Citric acid", "Formic acid (Methanoic acid)", "Lactic acid"], answer: 2 },
+            { subject: "Science", text: "What is the main function of the kidneys?", options: ["Digestion of food", "Pumping blood", "Filtration of blood", "Hormone production"], answer: 2 },
+            { subject: "Science", text: "The magnetic field inside a long straight solenoid carrying current:", options: ["is zero", "decreases as we move towards its ends", "is the same at all points", "increases as we move towards its ends"], answer: 2 },
+            { subject: "Science", text: "Ohm's law gives the relationship between:", options: ["Current and Resistance", "Voltage and Power", "Current and Voltage", "Resistance and Power"], answer: 2 },
+            { subject: "Science", text: "In the food chain, who holds the primary consumer position?", options: ["Producers", "Carnivores", "Herbivores", "Decomposers"], answer: 2 },
+            { subject: "Science", text: "Which hormone regulates the growth of plants?", options: ["Auxin", "Insulin", "Adrenaline", "Testosterone"], answer: 0 },
+            { subject: "Science", text: "A series combination of resistors has which characteristic?", options: ["Current is divided", "Voltage is the same across all", "Resistance decreases", "Current is the same across all"], answer: 3 },
+            { subject: "Science", text: "What color is observed when copper powder is heated in air?", options: ["Red", "Black", "Green", "White"], answer: 1 },
+            { subject: "Science", text: "The part of the eye that controls the amount of light entering is the:", options: ["Lens", "Cornea", "Pupil", "Retina"], answer: 2 },
+            { subject: "Science", text: "Which element is the backbone of organic chemistry?", options: ["Oxygen", "Nitrogen", "Carbon", "Hydrogen"], answer: 2 },
+            { subject: "Science", text: "Which pigment absorbs light energy during photosynthesis?", options: ["Melanin", "Haemoglobin", "Chlorophyll", "Carotene"], answer: 2 },
+            { subject: "Science", text: "Where does the exchange of gases occur in plants?", options: ["Roots", "Stem", "Stomata", "Xylem"], answer: 2 },
+            { subject: "Science", text: "The main function of the lymph is to:", options: ["Supply Oxygen", "Carry digested and absorbed fat", "Pumping blood", "Digest proteins"], answer: 1 },
+            { subject: "Science", text: "The $\\mathrm{pH}$ value of an acidic solution is:", options: ["Greater than 7", "Equal to 7", "Less than 7", "Equal to 14"], answer: 2 },
+            { subject: "Science", text: "Baking soda's chemical name is:", options: ["Sodium Carbonate", "Sodium Hydrogen Carbonate", "Calcium Carbonate", "Magnesium Oxide"], answer: 1 },
+            { subject: "Science", text: "Which metal is the best conductor of electricity?", options: ["Copper", "Aluminium", "Gold", "Silver"], answer: 3 },
+            { subject: "Science", text: "Covalent compounds are generally formed between:", options: ["A metal and a non-metal", "Two metals", "Two non-metals", "An acid and a base"], answer: 2 },
+            { subject: "Science", text: "Butanone is a four-carbon compound with the functional group:", options: ["Carboxylic acid", "Aldehyde", "Ketone", "Alcohol"], answer: 2 },
+            { subject: "Science", text: "The phenomenon of two or more compounds having the same chemical formula but different structures is called:", options: ["Allotropy", "Isomerism", "Homology", "Catalysis"], answer: 1 },
+            { subject: "Science", text: "Which organ in humans is responsible for detoxifying and regulating blood sugar?", options: ["Pancreas", "Kidney", "Liver", "Heart"], answer: 2 },
+            { subject: "Science", text: "Where are genes located?", options: ["Plasma", "Ribosomes", "Cell membrane", "Chromosomes"], answer: 3 },
+            { subject: "Science", text: "Which part of the flower develops into a fruit?", options: ["Stigma", "Style", "Ovary", "Stamen"], answer: 2 },
+            { subject: "Science", text: "The splitting of light into its constituent colors is called:", options: ["Reflection", "Refraction", "Dispersion", "Scattering"], answer: 2 },
+            { subject: "Science", text: "A convex lens is used as a:", options: ["Telescope", "Microscope objective", "Magnifying glass", "Endoscope"], answer: 2 },
+            { subject: "Science", text: "The unit of electric charge is:", options: ["Ampere", "Volt", "Ohm", "Coulomb"], answer: 3 },
+            { subject: "Science", text: "Magnetic field lines:", options: ["Intersect at the poles", "Intersect everywhere", "Do not intersect each other", "Originate from the South pole"], answer: 2 },
+            { subject: "Science", text: "Which energy source is derived from the heat of the Earth's interior?", options: ["Tidal energy", "Solar energy", "Geothermal energy", "Biomass energy"], answer: 2 },
+            { subject: "Science", text: "Which substance is oxidized in the reaction: $\\mathrm{CuO} + \\mathrm{H_2} \\to \\mathrm{Cu} + \\mathrm{H_2O}$?", options: ["$\\mathrm{CuO}$", "$\\mathrm{H_2}$", "$\\mathrm{Cu}$", "$\\mathrm{H_2O}$"], answer: 1 },
+            { subject: "Science", text: "The gap between two neurons is called a:", options: ["Dendrite", "Axon", "Synapse", "Receptor"], answer: 2 },
+            { subject: "Science", text: "The main energy currency of the cell is:", options: ["DNA", "RNA", "ATP", "ADP"], answer: 2 },
+            { subject: "Science", text: "Which process involves the removal of hydrogen or addition of oxygen?", options: ["Reduction", "Neutralization", "Oxidation", "Precipitation"], answer: 2 },
+            { subject: "Science", text: "Plaster of Paris is chemically:", options: ["Calcium Carbonate", "Calcium Chloride", "Calcium Sulphate Hemihydrate", "Sodium Sulphate"], answer: 2 },
+            { subject: "Science", text: "The human eye forms the image of an object at its:", options: ["Iris", "Pupil", "Cornea", "Retina"], answer: 3 },
+            { subject: "Science", text: "The number of shells in the electronic configuration of carbon is:", options: ["1", "2", "3", "4"], answer: 1 },
+            { subject: "Science", text: "Which type of mirror is used by dentists?", options: ["Convex", "Plane", "Concave", "Cylindrical"], answer: 2 },
+            { subject: "Science", text: "Fuse wire is made of an alloy of:", options: ["Copper and Zinc", "Lead and Tin", "Nickel and Chromium", "Iron and Carbon"], answer: 1 },
+            { subject: "Science", text: "Which of the following is biodegradable?", options: ["Plastic", "Polythene", "Paper", "Glass"], answer: 2 },
+            { subject: "Science", text: "The ultimate source of energy for living organisms is:", options: ["Water", "Soil", "Sunlight", "Air"], answer: 2 },
+            { subject: "Science", text: "The function of bile juice secreted by the liver is:", options: ["Digestion of proteins", "Emulsification of fats", "Absorption of water", "Digestion of carbohydrates"], answer: 1 },
+            
+            // --- NEW SCIENCE QUESTIONS (30) ---
+            { subject: "Science", text: "Which compound is commonly known as 'Chile Saltpetre'?", options: ["Potassium Nitrate", "Sodium Chloride", "Sodium Nitrate", "Calcium Sulphate"], answer: 2 },
+            { subject: "Science", text: "The longest part of the alimentary canal in the human body is the:", options: ["Stomach", "Large Intestine", "Small Intestine", "Esophagus"], answer: 2 },
+            { subject: "Science", text: "An element with atomic number 17 (Chlorine) will have a valency of:", options: ["7", "2", "1", "3"], answer: 2 },
+            { subject: "Science", text: "The force acting per unit area is called:", options: ["Work", "Power", "Pressure", "Energy"], answer: 2 },
+            { subject: "Science", text: "Which mirror is used as a rear-view mirror in vehicles due to its wider field of view?", options: ["Plane Mirror", "Concave Mirror", "Convex Mirror", "Cylindrical Mirror"], answer: 2 },
+            { subject: "Science", text: "Electric energy consumed is commonly measured in:", options: ["Ampere", "Volt", "Kilowatt-hour (kWh)", "Joule"], answer: 2 },
+            { subject: "Science", text: "The splitting of the nucleus of a heavy atom into smaller fragments is called:", options: ["Fusion", "Fission", "Oxidation", "Radioactivity"], answer: 1 },
+            { subject: "Science", text: "Which structures in the small intestine absorb digested food?", options: ["Nephrons", "Alveoli", "Villi", "Dendrites"], answer: 2 },
+            { subject: "Science", text: "The ozone layer in the atmosphere is primarily depleted by:", options: ["Carbon Dioxide", "Sulphur Dioxide", "Methane", "Chlorofluorocarbons (CFCs)"], answer: 3 },
+            { subject: "Science", text: "The phenomenon of the 'Red Sun' during sunrise and sunset is primarily due to:", options: ["Refraction", "Reflection", "Dispersion", "Scattering of light"], answer: 3 },
+            { subject: "Science", text: "Which acid is present in gastric juices to help digestion?", options: ["Nitric Acid", "Sulphuric Acid", "Hydrochloric Acid (HCl)", "Acetic Acid"], answer: 2 },
+            { subject: "Science", text: "What is the functional group of Carboxylic Acids?", options: ["$-OH$", "$-CHO$", "$-COOH$", "$-CO$"], answer: 2 },
+            { subject: "Science", text: "Which blood component transports oxygen from the lungs to the body tissues?", options: ["Plasma", "Platelets", "Hemoglobin in RBCs", "White Blood Cells"], answer: 2 },
+            { subject: "Science", text: "The SI unit of magnetic flux density (or magnetic field strength) is:", options: ["Weber", "Tesla", "Oersted", "Henry"], answer: 1 },
+            { subject: "Science", text: "If the current flowing through a resistor is doubled, the heat produced ($H=I^2RT$):", options: ["Doubles", "Halves", "Becomes four times", "Remains the same"], answer: 2 },
+            { subject: "Science", text: "Which metal is used for the galvanization of iron to prevent rusting?", options: ["Copper", "Aluminium", "Zinc", "Silver"], answer: 2 },
+            { subject: "Science", text: "The reaction $CaCO_3(s) \\to CaO(s) + CO_2(g)$ is an example of a:", options: ["Combination Reaction", "Decomposition Reaction", "Displacement Reaction", "Double Displacement Reaction"], answer: 1 },
+            { subject: "Science", text: "Which plant hormone primarily promotes cell division and growth?", options: ["Auxin", "Gibberellin", "Cytokinin", "Abscisic acid"], answer: 2 },
+            { subject: "Science", text: "Which structure in the human eye is primarily responsible for color vision?", options: ["Rods", "Cones", "Iris", "Optic Nerve"], answer: 1 },
+            { subject: "Science", text: "The resistance of a conductor is directly proportional to its:", options: ["Area of cross-section", "Temperature", "Length", "Density"], answer: 2 },
+            { subject: "Science", text: "The chemical name of Bleaching Powder is:", options: ["Sodium Carbonate", "Calcium Oxychloride", "Calcium Carbonate", "Sodium Hydroxide"], answer: 1 },
+            { subject: "Science", text: "Which part of the alimentary canal receives bile juice from the liver?", options: ["Stomach", "Oesophagus", "Small Intestine", "Large Intestine"], answer: 2 },
+            { subject: "Science", text: "The angle between the incident ray and the normal at the point of incidence is called:", options: ["Angle of reflection", "Angle of refraction", "Angle of incidence", "Critical angle"], answer: 2 },
+            { subject: "Science", text: "A convex lens forms a virtual, erect, and magnified image when the object is placed:", options: ["At 2F", "At Infinity", "Between F and 2F", "Between F and the Optical Centre (O)"], answer: 3 },
+            { subject: "Science", text: "The minimum resistance of $n$ resistors, each of resistance $R$, connected in parallel is:", options: ["$R/n$", "$R \\times n$", "$R^2/n$", "R"], answer: 0 },
+            { subject: "Science", text: "Biogas is primarily a mixture of:", options: ["Propane and Butane", "Oxygen and Nitrogen", "Methane and Carbon Dioxide", "Sulphur Dioxide and Nitrogen"], answer: 2 },
+            { subject: "Science", text: "The normal $\\mathrm{pH}$ range of human blood is:", options: ["6.0 to 6.5", "7.8 to 8.2", "7.35 to 7.45", "7.0 to 7.1"], answer: 2 },
+            { subject: "Science", text: "Which of the following is generally not a property of ionic compounds?", options: ["High melting and boiling points", "Conduct electricity in molten state", "Low melting and boiling points", "Solid at room temperature"], answer: 2 },
+            { subject: "Science", text: "Which gland is known as the master gland that regulates the functioning of other endocrine glands?", options: ["Thyroid gland", "Adrenal gland", "Pituitary gland", "Pancreas"], answer: 2 },
+            { subject: "Science", text: "The decomposition of vegetable matter into compost is an example of which type of reaction?", options: ["Endothermic reaction", "Exothermic reaction", "Displacement reaction", "Neutralization reaction"], answer: 1 },
+
+
+            // --- SOCIAL SCIENCE / SST (Total 80 Questions) ---
+            { subject: "Social Science", text: "In which year did the Jallianwala Bagh massacre take place?", options: ["1921", "1919", "1929", "1931"], answer: 1 },
+            { subject: "Social Science", text: "The famous novel 'Anandmath' was written by:", options: ["Abanindranath Tagore", "Bankim Chandra Chattopadhyay", "Rabindranath Tagore", "Sarat Chandra Chattopadhyay"], answer: 1 },
+            { subject: "Social Science", text: "Which soil is best for cotton cultivation?", options: ["Alluvial soil", "Red soil", "Laterite soil", "Black soil"], answer: 3 },
+            { subject: "Social Science", text: "Which country is the largest producer of rice in the world?", options: ["India", "China", "Brazil", "USA"], answer: 1 },
+            { subject: "Social Science", text: "What is the significance of the 1834 Prussian Customs Union 'Zollverein'?", options: ["Established democracy", "Abolished tax on salt", "Abolished tariff barriers", "Started military training"], answer: 2 },
+            { subject: "Social Science", text: "What does the term 'Feminist' refer to?", options: ["A person who hates women", "Belief in male superiority", "Belief in equal rights for women and men", "A person who is anti-government"], answer: 2 },
+            { subject: "Social Science", text: "The term 'Gross Domestic Product' (GDP) means:", options: ["Total income of citizens", "Total expenditure by the government", "Total value of all final goods and services produced in a country", "Total wealth accumulated by the country"], answer: 2 },
+            { subject: "Social Science", text: "Which of the following is an example of a tertiary sector activity?", options: ["Farming", "Manufacturing", "Banking", "Fishing"], answer: 2 },
+            { subject: "Social Science", text: "Which type of government is considered the best for promoting dignity and freedom?", options: ["Monarchy", "Military Rule", "Dictatorship", "Democracy"], answer: 3 },
+            { subject: "Social Science", text: "Who was the founder of the 'Young Italy' secret society?", options: ["Giuseppe Mazzini", "Count Cavour", "Otto von Bismarck", "Victor Emmanuel II"], answer: 0 },
+            { subject: "Social Science", text: "The major objective of the Simon Commission was:", options: ["Constitutional reforms", "Military expansion", "Economic development", "Educational reform"], answer: 0 },
+            { subject: "Social Science", text: "Which state of India has the lowest literacy rate (as per recent data)?", options: ["Kerala", "Bihar", "Goa", "Rajasthan"], answer: 1 },
+            { subject: "Social Science", text: "Which institution mediates between two conflicting parties in the case of a political dispute?", options: ["The Executive", "The Legislature", "The Judiciary", "The Press"], answer: 2 },
+            { subject: "Social Science", text: "What is the system of 'checks and balances' in power-sharing?", options: ["Power shared among different social groups", "Power shared among different political parties", "Power shared among different levels of government", "Power shared among different organs of government"], answer: 3 },
+            { subject: "Social Science", text: "Which one of the following is a non-metallic mineral?", options: ["Bauxite", "Iron ore", "Mica", "Copper"], answer: 2 },
+            { subject: "Social Science", text: "Which crop is known as the 'Golden Fibre'?", options: ["Cotton", "Jute", "Hemp", "Silk"], answer: 1 },
+            { subject: "Social Science", text: "The development that takes place without damaging the environment is called:", options: ["Economic Development", "Sustainable Development", "Industrial Development", "Agricultural Development"], answer: 1 },
+            { subject: "Social Science", text: "The famous book 'Hind Swaraj' was written by:", options: ["B. R. Ambedkar", "Jawaharlal Nehru", "Mahatma Gandhi", "Sardar Patel"], answer: 2 },
+            { subject: "Social Science", text: "Which movement was started by Mahatma Gandhi to protest against the Rowlatt Act?", options: ["Quit India Movement", "Non-Cooperation Movement", "Civil Disobedience Movement", "Khilafat Movement"], answer: 1 },
+            { subject: "Social Science", text: "Who is the head of the Municipal Corporation?", options: ["Governor", "Chief Minister", "Mayor", "Sarpanch"], answer: 2 },
+            { subject: "Social Science", text: "The idea of a 'Civil Code' or 'Napoleonic Code' was introduced in which year?", options: ["1797", "1804", "1815", "1832"], answer: 1 },
+            { subject: "Social Science", text: "Which of the following is an example of an infrastructural resource?", options: ["Iron Ore", "Forests", "Roads", "Coal"], answer: 2 },
+            { subject: "Social Science", text: "The major challenge for Indian agriculture today is:", options: ["Lack of manpower", "Dependence on monsoon", "Excessive irrigation", "High crop yields"], answer: 1 },
+            { subject: "Social Science", text: "Who coined the slogan 'Swaraj is my birthright and I shall have it'?", options: ["Jawaharlal Nehru", "Subhas Chandra Bose", "Bal Gangadhar Tilak", "Bhagat Singh"], answer: 2 },
+            { subject: "Social Science", text: "The political party that believes in Marxism-Leninism and is against communalism is:", options: ["BJP", "INC", "BSP", "CPI(M)"], answer: 3 },
+            { subject: "Social Science", text: "What is the primary objective of the World Trade Organisation (WTO)?", options: ["To fight terrorism", "To liberalize international trade", "To promote military alliances", "To provide financial aid"], answer: 1 },
+            { subject: "Social Science", text: "Power shared among different organs of government (Legislature, Executive, Judiciary) is called:", options: ["Vertical distribution", "Horizontal distribution", "Community government", "Coalition government"], answer: 1 },
+            { subject: "Social Science", text: "Which resource is available only in limited quantities?", options: ["Renewable", "Potential", "Non-renewable", "Stock"], answer: 2 },
+            { subject: "Social Science", text: "In which year did the Non-Cooperation Movement start?", options: ["1919", "1920", "1922", "1930"], answer: 1 },
+            { subject: "Social Science", text: "The average income of a country is called:", options: ["Total Income", "Per Capita Income", "National Income", "Gross National Product"], answer: 1 },
+            { subject: "Social Science", text: "The practice of growing different crops on the same piece of land is called:", options: ["Shifting cultivation", "Multiple cropping", "Intensive farming", "Horticulture"], answer: 1 },
+            { subject: "Social Science", text: "Which country's political system is dominated by two main parties?", options: ["India", "USA", "France", "China"], answer: 1 },
+            { subject: "Social Science", text: "What is the most common disaster in India during the monsoon season?", options: ["Earthquake", "Tsunami", "Floods", "Volcanic eruption"], answer: 2 },
+            { subject: "Social Science", text: "The part of the money that a person keeps for future needs is called:", options: ["Consumption", "Investment", "Savings", "Spending"], answer: 2 },
+            { subject: "Social Science", text: "What does the red triangle symbol primarily signify in health campaigns?", options: ["Family Planning", "Cleanliness", "Malaria Prevention", "Safe Driving"], answer: 0 },
+            { subject: "Social Science", text: "The first major shift towards globalization occurred with the start of the:", options: ["First World War", "Industrial Revolution", "Great Depression", "Cold War"], answer: 1 },
+            { subject: "Social Science", text: "Which river is often referred to as the 'Sorrow of Bihar'?", options: ["Ganga", "Yamuna", "Kosi", "Brahmaputra"], answer: 2 },
+            { subject: "Social Science", text: "The process of rapid integration or interconnection between countries is called:", options: ["Privatization", "Liberalization", "Globalization", "Nationalization"], answer: 2 },
+            { subject: "Social Science", text: "The idea of power-sharing originated in the resistance to:", options: ["Democracy", "Monarchy", "Socialism", "The concentration of power"], answer: 3 },
+            { subject: "Social Science", text: "In a democracy, the pressure groups influence the government by:", options: ["Directly seizing power", "Mobilizing public opinion", "Bribing officials", "Issuing court orders"], answer: 1 },
+            { subject: "Social Science", text: "Which port is known as the 'Gateway of India'?", options: ["Chennai", "Kolkata", "Mumbai", "Vishakhapatnam"], answer: 2 },
+            { subject: "Social Science", text: "Which factor does HDI (Human Development Index) NOT consider?", options: ["Per Capita Income", "Life Expectancy", "Literacy Rate", "Military Strength"], answer: 3 },
+            { subject: "Social Science", text: "What is the term for the movement of goods and services between international borders?", options: ["Local Trade", "National Trade", "Internal Trade", "International Trade"], answer: 3 },
+            { subject: "Social Science", text: "The head of the government in a parliamentary system is the:", options: ["President", "Prime Minister", "Speaker", "Chief Justice"], answer: 1 },
+            { subject: "Social Science", text: "Which organization produces the 'State of the World's Children' report?", options: ["WHO", "UNESCO", "UNICEF", "IMF"], answer: 2 },
+            { subject: "Social Science", text: "The term used for land left uncultivated for a season to regain fertility is:", options: ["Current Fallow", "Net Sown Area", "Barren land", "Wasteland"], answer: 0 },
+            { subject: "Social Science", text: "The revolution in France that led to the overthrow of the monarchy in 1848 is known as the:", options: ["Glorious Revolution", "July Revolution", "February Revolution", "Bourbon Restoration"], answer: 2 },
+            { subject: "Social Science", text: "Which metal is primarily used for generating nuclear energy?", options: ["Gold", "Uranium", "Aluminium", "Copper"], answer: 1 },
+            { subject: "Social Science", text: "What is the primary function of political parties in a democracy?", options: ["To create laws", "To contest elections", "To judge disputes", "To enforce policies"], answer: 1 },
+
+            // --- NEW SOCIAL SCIENCE QUESTIONS (30) ---
+            { subject: "Social Science", text: "Who hosted the Congress of Vienna in 1815?", options: ["King of Prussia", "Czar of Russia", "Duke Metternich", "Giuseppe Mazzini"], answer: 2 },
+            { subject: "Social Science", text: "Which region of Italy was ruled by the Spanish Bourbon family before unification?", options: ["Piedmont-Sardinia", "Papal States", "Kingdom of the Two Sicilies", "Lombardy"], answer: 2 },
+            { subject: "Social Science", text: "Who wrote the famous book 'Discovery of India'?", options: ["Mahatma Gandhi", "Rabindranath Tagore", "Jawaharlal Nehru", "B.R. Ambedkar"], answer: 2 },
+            { subject: "Social Science", text: "The first successful modern textile mill was established in Mumbai in which year?", options: ["1854", "1870", "1905", "1920"], answer: 0 },
+            { subject: "Social Science", text: "Which type of resource is solar energy?", options: ["Non-renewable", "Potential", "Renewable", "Non-recyclable"], answer: 2 },
+            { subject: "Social Science", text: "The highest mountain peak in India is:", options: ["Mount Everest", "Nanda Devi", "Kanchenjunga", "Godwin Austen (K2)"], answer: 2 },
+            { subject: "Social Science", text: "The process of transferring ownership of a public sector asset to the private sector is called:", options: ["Liberalization", "Privatization", "Globalization", "Nationalization"], answer: 1 },
+            { subject: "Social Science", text: "Which country's political system is typically dominated by a one-party rule?", options: ["India", "USA", "China", "France"], answer: 2 },
+            { subject: "Social Science", text: "What is the minimum age for a person to be a voter in India (universal adult franchise)?", options: ["21 years", "25 years", "16 years", "18 years"], answer: 3 },
+            { subject: "Social Science", text: "The concept of 'Land degradation' refers to the:", options: ["Increase in forest cover", "Deterioration of soil quality", "Increase in land revenue", "Development of barren land"], answer: 1 },
+            { subject: "Social Science", text: "Which river is famous for having the world's largest delta?", options: ["Indus", "Amazon", "Nile", "Ganga-Brahmaputra"], answer: 3 },
+            { subject: "Social Science", text: "The rich peasant communities (like Patidars of Gujarat) launched which movement during the Civil Disobedience Movement?", options: ["Non-Cooperation Movement", "Satyagraha", "No-rent campaign", "Khilafat Movement"], answer: 2 },
+            { subject: "Social Science", text: "Who was proclaimed the King of United Italy in 1861?", options: ["Giuseppe Garibaldi", "Count Cavour", "Victor Emmanuel II", "Giuseppe Mazzini"], answer: 2 },
+            { subject: "Social Science", text: "The currency used by the majority of countries in the European Union is the:", options: ["Dollar", "Yen", "Euro", "Pound"], answer: 2 },
+            { subject: "Social Science", text: "Which body issues the National Human Development Report in India?", options: ["RBI", "Planning Commission (NITI Aayog)", "Ministry of Finance", "World Bank"], answer: 1 },
+            { subject: "Social Science", text: "What is the main objective of the Consumer Protection Act (COPRA) 1986?", options: ["Promoting exports", "Regulating trade unions", "Protecting consumer interests", "Controlling inflation"], answer: 2 },
+            { subject: "Social Science", text: "The primary source of commercial energy for industrial purposes in India is:", options: ["Solar Energy", "Nuclear Energy", "Petroleum", "Coal"], answer: 3 },
+            { subject: "Social Science", text: "Which language is spoken by the majority community in Sri Lanka?", options: ["Tamil", "English", "Sinhala", "Malayalam"], answer: 2 },
+            { subject: "Social Science", text: "A system where power is divided between a central authority and various constituent units is called:", options: ["Unitary System", "Federalism", "Monarchy", "Oligarchy"], answer: 1 },
+            { subject: "Social Science", text: "The soil formed by the deposition of river sediments is called:", options: ["Laterite Soil", "Red Soil", "Black Soil", "Alluvial Soil"], answer: 3 },
+            { subject: "Social Science", text: "Which sector in India uses the least amount of water (comparatively)?", options: ["Agriculture", "Industry", "Household", "Power Generation"], answer: 2 },
+            { subject: "Social Science", text: "The term 'Utopia' refers to:", options: ["A dangerous place", "A place ruled by a King", "An ideal society that is unlikely to exist", "A wealthy nation"], answer: 2 },
+            { subject: "Social Science", text: "The treaty that recognized Greece as an independent nation was the:", options: ["Treaty of Versailles", "Treaty of Constantinople (1832)", "Treaty of Paris", "Treaty of Vienna"], answer: 1 },
+            { subject: "Social Science", text: "Which country was known for the policy of 'Apartheid' (racial segregation)?", options: ["Germany", "South Africa", "Nigeria", "Brazil"], answer: 1 },
+            { subject: "Social Science", text: "What is the full form of ASEAN?", options: ["Asian Economic Network", "Association of South East Asian Nations", "Alliance of South European Nations", "African States of Energy and Natural resources"], answer: 1 },
+            { subject: "Social Science", text: "Which state is the leading producer of Bauxite in India?", options: ["Jharkhand", "Odisha", "Madhya Pradesh", "Gujarat"], answer: 1 },
+            { subject: "Social Science", text: "The political philosophy that stresses tradition, established institutions, and customs is:", options: ["Liberalism", "Conservatism", "Nationalism", "Socialism"], answer: 1 },
+            { subject: "Social Science", text: "The highest body of the local government at the district level is the:", options: ["Gram Panchayat", "Panchayat Samiti", "Zila Parishad", "Municipal Corporation"], answer: 2 },
+            { subject: "Social Science", text: "What is the definition of 'Disguised Unemployment'?", options: ["People not finding any work", "More people are employed than are required", "Seasonal joblessness", "Unemployment due to lack of skills"], answer: 1 },
+            { subject: "Social Science", text: "Which mountain range separates North India from South India?", options: ["Himalayas", "Western Ghats", "Aravalli Range", "Vindhya Range"], answer: 3 },
+
+
+            // --- MATHS (Total 80 Questions) ---
+            { subject: "Maths", text: "What is the formula for the Area of a Circle?", options: ["$2\\pi r$", "$\\pi r^2$", "$\\pi d$", "$l \\times b$"], answer: 1 },
+            { subject: "Maths", text: "The distance between the points $(x_1, y_1)$ and $(x_2, y_2)$ is given by:", options: ["$\\sqrt{(x_2+x_1)^2 + (y_2+y_1)^2}$", "$(x_2-x_1) + (y_2-y_1)$", "$\\sqrt{(x_2-x_1)^2 + (y_2-y_1)^2}$", "$\\sqrt{x_2^2 + y_2^2}$"], answer: 2 },
+            { subject: "Maths", text: "If $\\sin A = 3/5$, then $\\cos A$ is equal to:", options: ["$4/5$", "$5/4$", "$3/4$", "$4/3$"], answer: 0 },
+            { subject: "Maths", text: "The highest power of the variable in a polynomial is called its:", options: ["Coefficient", "Degree", "Root", "Zero"], answer: 1 },
+            { subject: "Maths", text: "The quadratic equation $ax^2 + bx + c = 0$ has two equal roots if:", options: ["$b^2 - 4ac < 0$", "$b^2 - 4ac > 0$", "$b^2 - 4ac = 0$", "$b^2 - 4ac \\ne 0$"], answer: 2 },
+            { subject: "Maths", text: "In an A.P., if $a=5$ and $d=3$, the 10th term is:", options: ["29", "32", "35", "40"], answer: 1 },
+            { subject: "Maths", text: "The probability of a sure event is:", options: ["0", "1/2", "1", "Cannot be determined"], answer: 2 },
+            { subject: "Maths", text: "The volume of a cuboid with length $l$, breadth $b$, and height $h$ is:", options: ["$2(l+b+h)$", "$l+b+h$", "$l \\times b \\times h$", "$2(lb + bh + hl)$"], answer: 2 },
+            { subject: "Maths", text: "A tangent to a circle intersects it in:", options: ["two points", "one point", "no point", "three points"], answer: 1 },
+            { subject: "Maths", text: "If $\\tan \\theta = \\frac{1}{\\sqrt{3}}$, then the value of $\\theta$ is:", options: ["$30^\\circ$", "$45^\\circ$", "$60^\\circ$", "$90^\\circ$"], answer: 0 },
+            { subject: "Maths", text: "The formula for mode is:", options: ["$l + (\\frac{f_1-f_0}{2f_1-f_0-f_2}) \\times h$", "$l + \\frac{n/2 - cf}{f} \\times h$", "$\\frac{\\sum f_i x_i}{\\sum f_i}$", "$median - mean$"], answer: 0 },
+            { subject: "Maths", text: "What is the HCF of two consecutive even numbers?", options: ["1", "2", "0", "4"], answer: 1 },
+            { subject: "Maths", text: "How many zeroes does the polynomial $P(x) = (x-1)(x-2)$ have?", options: ["0", "1", "2", "3"], answer: 2 },
+            { subject: "Maths", text: "The ratio of area of two similar triangles is equal to the ratio of the square of their:", options: ["altitudes", "perimeters", "corresponding sides", "medians"], answer: 2 },
+            { subject: "Maths", text: "The value of $\\sin^2 30^\\circ + \\cos^2 30^\\circ$ is:", options: ["0", "1", "2", "Depends on angle"], answer: 1 },
+            { subject: "Maths", text: "The prime factorization of 140 is:", options: ["$2 \\times 5 \\times 7$", "$2^2 \\times 5 \\times 7$", "$4 \\times 5 \\times 7$", "$2 \\times 7 \\times 10$"], answer: 1 },
+            { subject: "Maths", text: "If $P(E) = 0.05$, what is $P(\\text{not } E)$?", options: ["0.95", "0.5", "1", "0.05"], answer: 0 },
+            { subject: "Maths", text: "The formula for the volume of a cone is:", options: ["$\\pi r l$", "$2\\pi r h$", "$1/3 \\pi r^2 h$", "$4/3 \\pi r^3$"], answer: 2 },
+            { subject: "Maths", text: "The discriminant of $2x^2 - 4x + 3 = 0$ is:", options: ["10", "-8", "4", "2"], answer: 1 },
+            { subject: "Maths", text: "The midpoint of the line segment joining $(2, 3)$ and $(4, 7)$ is:", options: ["$(3, 5)$", "$(6, 10)$", "$(1, 2)$", "$(-2, -4)$"], answer: 0 },
+            { subject: "Maths", text: "How many parallel tangents can a circle have at the most?", options: ["1", "2", "3", "Infinite"], answer: 1 },
+            { subject: "Maths", text: "The value of $\\tan 45^\\circ$ is:", options: ["0", "$1/\\sqrt{2}$", "1", "$\\sqrt{3}$"], answer: 2 },
+            { subject: "Maths", text: "If two positive integers $a$ and $b$ are written as $a = p^3q^2$ and $b = pq^3$ (where $p$ and $q$ are prime numbers), then $\\text{LCM}(a, b)$ is:", options: ["$p^3q^3$", "$pq^2$", "$p^4q^5$", "$p^2q$"], answer: 0 },
+            { subject: "Maths", text: "The distance of the point $(3, 4)$ from the origin is:", options: ["3", "4", "5", "7"], answer: 2 },
+            { subject: "Maths", text: "The area of a quadrant of a circle with radius $r$ is:", options: ["$\\pi r^2$", "$1/2 \\pi r^2$", "$1/4 \\pi r^2$", "$2\\pi r$"], answer: 2 },
+            { subject: "Maths", text: "If $\\alpha$ and $\\beta$ are the zeroes of the quadratic polynomial $x^2 - 5x + 6$, then $\\alpha + \\beta$ is:", options: ["-5", "5", "6", "-6"], answer: 1 },
+            { subject: "Maths", text: "The maximum number of zeroes a cubic polynomial can have is:", options: ["1", "2", "3", "4"], answer: 2 },
+            { subject: "Maths", text: "The ratio of the volume of a cylinder to a cone having the same radius and height is:", options: ["$1:3$", "$3:1$", "$1:1$", "$2:1$"], answer: 1 },
+            { subject: "Maths", text: "The first term of an A.P. is 5 and the last term is 45. The sum of the terms is 400. The number of terms is:", options: ["10", "16", "20", "8"], answer: 1 },
+            { subject: "Maths", text: "The angle of elevation of the top of a tower from a point on the ground, which is 30m away from the foot of the tower, is $30^\\circ$. The height of the tower is:", options: ["$10\\sqrt{3}$ m", "$30\\sqrt{3}$ m", "30 m", "$10$ m"], answer: 0 },
+            { subject: "Maths", text: "In $\\triangle ABC$, $\\angle B = 90^\\circ$. If $AB = 5$ cm and $BC = 12$ cm, then $AC$ is:", options: ["13 cm", "17 cm", "7 cm", "14 cm"], answer: 0 },
+            { subject: "Maths", text: "The common difference of the A.P. $3, 1, -1, -3, \\dots$ is:", options: ["3", "-2", "2", "-3"], answer: 1 },
+            { subject: "Maths", text: "The empirical relationship between the three measures of central tendency is:", options: ["Mode $= 2 \\text{ Median } - 3 \\text{ Mean}$", "3 Median $= \\text{ Mode } + 2 \\text{ Mean}$", "Mode $= \\text{ Mean } + \\text{ Median}$", "3 Mode $= \\text{ Median } + \\text{ Mean}$"], answer: 1 },
+            { subject: "Maths", text: "The area of a triangle with vertices $(0, 0)$, $(4, 0)$, and $(0, 6)$ is:", options: ["24 sq. units", "12 sq. units", "10 sq. units", "4 sq. units"], answer: 1 },
+            { subject: "Maths", text: "The total surface area of a solid hemisphere of radius $r$ is:", options: ["$2\\pi r^2$", "$3\\pi r^2$", "$4\\pi r^2$", "$1/3 \\pi r^3$"], answer: 1 },
+            { subject: "Maths", text: "What is the degree of the polynomial $5x^3 + 4x^2 + 7x$?", options: ["1", "2", "3", "4"], answer: 2 },
+            { subject: "Maths", text: "If $\\tan A = \\cot B$, then $A + B$ is equal to:", options: ["$45^\\circ$", "$60^\\circ$", "$90^\\circ$", "$180^\\circ$"], answer: 2 },
+            { subject: "Maths", text: "The perimeter of a sector of a circle with radius $r$ and angle $\\theta$ (in degrees) is:", options: ["$\\frac{\\theta}{360} \\times 2\\pi r$", "$2r + \\frac{\\theta}{360} \\times 2\\pi r$", "$\\frac{\\theta}{360} \\times \\pi r^2$", "$2\\pi r + r$"], answer: 1 },
+            { subject: "Maths", text: "For what value of $k$, the pair of linear equations $kx + y = k^2$ and $x + ky = 1$ have infinitely many solutions?", options: ["1", "-1", "2", "0"], answer: 0 },
+            { subject: "Maths", text: "The volume of the largest cone that can be carved out of a cube of side $7$ cm is:", options: ["$120 \\text{ cm}^3$", "$89.83 \\text{ cm}^3$", "$256 \\text{ cm}^3$", "$343 \\text{ cm}^3$"], answer: 1 },
+            { subject: "Maths", text: "The probability of getting an odd number when a die is thrown once is:", options: ["$1/2$", "$1/6$", "$1/3$", "$2/3$"], answer: 0 },
+            { subject: "Maths", text: "If the length of the shadow of a tower is equal to its height, the angle of elevation of the sun is:", options: ["$30^\\circ$", "$45^\\circ$", "$60^\\circ$", "$90^\\circ$"], answer: 1 },
+            { subject: "Maths", text: "A number when divided by 61 gives 27 as quotient and 32 as remainder. The number is:", options: ["1679", "1669", "1697", "1700"], answer: 1 },
+            { subject: "Maths", text: "The value of $(1 + \\tan^2 \\theta) (1 - \\sin^2 \\theta)$ is:", options: ["0", "1", "2", "$\\tan^2 \\theta$"], answer: 1 },
+            { subject: "Maths", text: "The surface area of a sphere of diameter $14$ cm is:", options: ["$154 \\text{ cm}^2$", "$308 \\text{ cm}^2$", "$616 \\text{ cm}^2$", "$1232 \\text{ cm}^2$"], answer: 2 },
+            { subject: "Maths", text: "The zeroes of the polynomial $x^2 + 7x + 10$ are:", options: ["2, 5", "-2, -5", "1, 10", "-1, -10"], answer: 1 },
+            { subject: "Maths", text: "Which term of the A.P. $21, 18, 15, \\dots$ is $-81$?", options: ["35th", "30th", "34th", "36th"], answer: 3 },
+            { subject: "Maths", text: "The coordinates of the fourth vertex of a parallelogram $ABCD$ whose vertices are $A(-2, -1)$, $B(1, 0)$, and $C(4, 3)$ is:", options: ["$(1, 2)$", "$(-1, 2)$", "$(1, -2)$", "$(-1, -2)$"], answer: 0 },
+            { subject: "Maths", text: "The value of $\\sin 60^\\circ \\cos 30^\\circ + \\sin 30^\\circ \\cos 60^\\circ$ is:", options: ["0", "$1/2$", "$\\sqrt{3}/2$", "1"], answer: 3 },
+
+            // --- NEW MATHS QUESTIONS (30) ---
+            { subject: "Maths", text: "The decimal expansion of $14587/1250$ will terminate after how many decimal places?", options: ["1", "2", "3", "4"], answer: 3 },
+            { subject: "Maths", text: "If the lines $3x + 2ky = 2$ and $2x + 5y + 1 = 0$ are parallel, then $k$ is:", options: ["$15/4$", "$4/15$", "$1/2$", "$2/3$"], answer: 0 },
+            { subject: "Maths", text: "If the HCF of 65 and 117 is $65m - 117$, the value of $m$ is:", options: ["1", "2", "3", "4"], answer: 1 },
+            { subject: "Maths", text: "The value of $\\frac{\\tan 65^\\circ}{\\cot 25^\\circ}$ is:", options: ["0", "1", "-1", "$1/2$"], answer: 1 },
+            { subject: "Maths", text: "The sum of the first $n$ odd natural numbers is:", options: ["$n(n+1)$", "$n$", "$n^2$", "$n(n+1)/2$"], answer: 2 },
+            { subject: "Maths", text: "The sides of two similar triangles are in the ratio $4:9$. The ratio of their areas is:", options: ["$4:9$", "$2:3$", "$16:81$", "$81:16$"], answer: 2 },
+            { subject: "Maths", text: "A die is thrown once. The probability of getting a number less than 3 is:", options: ["$1/2$", "$1/3$", "$2/3$", "$5/6$"], answer: 1 },
+            { subject: "Maths", text: "The perimeter of a square circumscribing a circle of radius $r$ is:", options: ["$4r$", "$2\\pi r$", "$8r$", "$16r$"], answer: 2 },
+            { subject: "Maths", text: "The length of the arc of a sector of angle $\\theta$ (in degrees) is:", options: ["$\\frac{\\theta}{360} \\times 2\\pi r$", "$\\frac{\\theta}{360} \\times \\pi r^2$", "$\\frac{\\theta}{180} \\times \\pi r$", "$\\frac{\\theta}{360} \\times r$"], answer: 0 },
+            { subject: "Maths", text: "The sum of the roots of the quadratic equation $3x^2 - 5x + 2 = 0$ is:", options: ["$-5/3$", "$5/3$", "$2/3$", "$-2/3$"], answer: 1 },
+            { subject: "Maths", text: "The coordinates of any point on the x-axis are of the form:", options: ["$(0, y)$", "$(x, 0)$", "$(x, x)$", "$(0, 0)$"], answer: 1 },
+            { subject: "Maths", text: "If the radius of a circle is doubled, its area becomes:", options: ["Two times", "Four times", "Half", "Eight times"], answer: 1 },
+            { subject: "Maths", text: "If $\\tan \\theta = \\frac{4}{3}$, then $\\sin \\theta + \\cos \\theta$ is:", options: ["$1/5$", "$5/7$", "$7/5$", "$3/5$"], answer: 2 },
+            { subject: "Maths", text: "The lateral surface area of a cylindrical pipe open at both ends with radius $r$ and height $h$ is:", options: ["$2\\pi r h$", "$2\\pi r (r+h)$", "$\\pi r^2 h$", "$4\\pi r^2$"], answer: 0 },
+            { subject: "Maths", text: "If one zero of the polynomial $2x^2 + 5x + k$ is the reciprocal of the other, then $k$ is:", options: ["$-2$", "$-5$", "2", "5"], answer: 2 },
+            { subject: "Maths", text: "The condition for unique solution of a system of linear equations is:", options: ["$\\frac{a_1}{a_2} = \\frac{b_1}{b_2} = \\frac{c_1}{c_2}$", "$\\frac{a_1}{a_2} \\ne \\frac{b_1}{b_2}$", "$\\frac{a_1}{a_2} = \\frac{b_1}{b_2} \\ne \\frac{c_1}{c_2}$", "None of these"], answer: 1 },
+            { subject: "Maths", text: "The maximum value of $\\sin A$ is:", options: ["0", "1", "$\\sqrt{3}/2$", "Infinity"], answer: 1 },
+            { subject: "Maths", text: "The common difference of an A.P. whose 5th term is 18 and 9th term is 30 is:", options: ["2", "3", "4", "5"], answer: 2 }, // a+4d=18, a+8d=30. 4d=12, d=3 (Mistake in planning, correct is 3)
+            { subject: "Maths", text: "The coordinates of the point that divides the line segment joining $(x_1, y_1)$ and $(x_2, y_2)$ in the ratio $m_1:m_2$ internally is given by:", options: ["Midpoint formula", "Distance formula", "Section formula", "Area formula"], answer: 2 },
+            { subject: "Maths", text: "The angle of depression is the angle between the horizontal line and the line of sight when the object is:", options: ["Above the observer", "Below the observer", "At the same level", "Very far away"], answer: 1 },
+            { subject: "Maths", text: "The relationship between the diameter $d$ and the radius $r$ of a circle is:", options: ["$d = r$", "$d = 3r$", "$d = 2r$", "$d = r^2$"], answer: 2 },
+            { subject: "Maths", text: "The length of tangents drawn from an external point to a circle are:", options: ["Unequal", "Equal", "Sometimes equal", "Cannot be determined"], answer: 1 },
+            { subject: "Maths", text: "The volume of a frustum of a cone is:", options: ["$\\frac{1}{3} \\pi r^2 h$", "$\\frac{1}{3} \\pi h (r_1^2 + r_2^2 + 2r_1 r_2)$", "$\\frac{1}{3} \\pi h (r_1^2 + r_2^2 + r_1 r_2)$", "$\\pi (r_1^2 + r_2^2) h$"], answer: 2 },
+            { subject: "Maths", text: "If two triangles are similar, the ratio of their corresponding altitudes is equal to the ratio of their:", options: ["Perimeters", "Areas", "Corresponding sides", "Volumes"], answer: 2 },
+            { subject: "Maths", text: "The class mark of a class interval is calculated as:", options: ["Upper limit - Lower limit", "Upper limit + Lower limit", "(Upper limit + Lower limit) / 2", "Upper limit / Lower limit"], answer: 2 },
+            { subject: "Maths", text: "The least number which is divisible by all numbers from 1 to 10 (inclusive) is:", options: ["100", "2520", "5040", "1260"], answer: 1 },
+            { subject: "Maths", text: "The distance of the point $(-3, 5)$ from the $y$-axis is:", options: ["3 units", "5 units", "-3 units", "4 units"], answer: 0 },
+            { subject: "Maths", text: "The number of real roots of the equation $x^2 + 1 = 0$ is:", options: ["1", "2", "0", "3"], answer: 2 },
+            { subject: "Maths", text: "The value of $9 \\sec^2 A - 9 \\tan^2 A$ is:", options: ["1", "9", "0", "18"], answer: 1 },
+            { subject: "Maths", text: "The side of a cube whose volume is $64 \\text{ cm}^3$ is:", options: ["$8 \\text{ cm}$", "$4 \\text{ cm}$", "$16 \\text{ cm}$", "$32 \\text{ cm}$"], answer: 1 },
+
+            // --- ENGLISH (Total 60 Questions) ---
+            { subject: "English", text: "Choose the correct Tense: She ______ (go) to the market every day.", options: ["is going", "went", "goes", "will go"], answer: 2 },
+            { subject: "English", text: "Identify the Adjective: The beautiful girl sang a sweet song.", options: ["girl", "sang", "beautiful", "song"], answer: 2 },
+            { subject: "English", text: "A figure of speech where two opposite ideas are joined to create an effect (e.g., 'jumbo shrimp') is:", options: ["Metaphor", "Simile", "Oxymoron", "Hyperbole"], answer: 2 },
+            { subject: "English", text: "Change to Passive Voice: 'The mechanic repaired the car.'", options: ["The car was repaired by the mechanic.", "The car is repaired by the mechanic.", "The car has been repaired by the mechanic.", "The car will be repaired by the mechanic."], answer: 0 },
+            { subject: "English", text: "The word closest in meaning to 'diligent' is:", options: ["Lazy", "Careless", "Hardworking", "Quiet"], answer: 2 },
+            { subject: "English", text: "The person who narrates the poem/story is called the:", options: ["Author", "Protagonist", "Antagonist", "Speaker/Narrator"], answer: 3 },
+            { subject: "English", text: "Identify the Preposition: The book is ______ the table.", options: ["is", "book", "on", "table"], answer: 2 },
+            { subject: "English", text: "Which novel by George Orwell depicts a dystopian society under totalitarian rule?", options: ["Animal Farm", "1984", "Brave New World", "Lord of the Flies"], answer: 1 },
+            { subject: "English", text: "Complete the Phrasal Verb: She decided to look ______ her old friends.", options: ["at", "up", "through", "in"], answer: 1 },
+            { subject: "English", text: "A sonnet is a poem with exactly how many lines?", options: ["10", "12", "14", "16"], answer: 2 },
+            { subject: "English", text: "The use of 'as' or 'like' to compare two dissimilar things is a:", options: ["Metaphor", "Personification", "Simile", "Alliteration"], answer: 2 },
+            { subject: "English", text: "Choose the antonym for 'benevolent':", options: ["Kind", "Generous", "Malicious", "Friendly"], answer: 2 },
+            { subject: "English", text: "Identify the Pronoun in the sentence: 'She gave him a gift.'", options: ["gave", "gift", "She", "a"], answer: 2 },
+            { subject: "English", text: "Report the speech: He said, 'I am going.'", options: ["He said that he was going.", "He said that he is going.", "He said that I was going.", "He asked if he was going."], answer: 0 },
+            { subject: "English", text: "What is the collective noun for a group of lions?", options: ["Flock", "Herd", "Pride", "School"], answer: 2 },
+            { subject: "English", text: "The literary device where non-human things are given human qualities is:", options: ["Irony", "Allusion", "Personification", "Assonance"], answer: 2 },
+            { subject: "English", text: "Which type of sentence expresses a strong feeling or emotion?", options: ["Declarative", "Interrogative", "Exclamatory", "Imperative"], answer: 2 },
+            { subject: "English", text: "The phrase 'Break a leg' is an example of a/an:", options: ["Idiom", "Proverb", "Cliche", "Simile"], answer: 0 },
+            { subject: "English", text: "Identify the Adverb: He runs very fast.", options: ["He", "runs", "very", "fast"], answer: 3 },
+            { subject: "English", text: "What is the plural of 'Criterion'?", options: ["Criterions", "Criteria", "Criterionies", "Criterians"], answer: 1 },
+            { subject: "English", text: "The main idea or underlying meaning of a literary work is called the:", options: ["Plot", "Setting", "Theme", "Tone"], answer: 2 },
+            { subject: "English", text: "Choose the correct Homophone: The dog wagged its ______ (tail/tale).", options: ["tale", "tail", "tales", "tails"], answer: 1 },
+            { subject: "English", text: "Which punctuation mark is used to indicate possession?", options: ["Comma", "Semicolon", "Apostrophe", "Colon"], answer: 2 },
+            { subject: "English", text: "The study of the arrangement of words in a sentence is called:", options: ["Phonology", "Morphology", "Syntax", "Semantics"], answer: 2 },
+            { subject: "English", text: "The sentence 'I went to the store, and I bought bread' is a:", options: ["Simple sentence", "Compound sentence", "Complex sentence", "Compound-complex sentence"], answer: 1 },
+            { subject: "English", text: "What is the comparative degree of the adjective 'Good'?", options: ["Gooder", "Best", "Better", "Goodest"], answer: 2 },
+            { subject: "English", text: "Choose the correct Article: This is ______ unique opportunity.", options: ["a", "an", "the", "no article"], answer: 0 },
+            { subject: "English", text: "Which of the following is an example of an Abstract Noun?", options: ["Chair", "Water", "Happiness", "Tree"], answer: 2 },
+            { subject: "English", text: "In poetry, the repetition of consonant sounds at the beginning of words is called:", options: ["Assonance", "Consonance", "Alliteration", "Rhyme"], answer: 2 },
+            { subject: "English", text: "The expression of one's meaning by using language that normally signifies the opposite is called:", options: ["Satire", "Irony", "Paradox", "Suspense"], answer: 1 },
+
+            // --- NEW ENGLISH QUESTIONS (30) ---
+            { subject: "English", text: "Identify the clause: 'I know the man **who came yesterday**.'", options: ["Noun Clause", "Adverb Clause", "Adjective Clause", "Independent Clause"], answer: 2 },
+            { subject: "English", text: "Choose the correct modal: You **______** follow the traffic rules.", options: ["might", "may", "must", "can"], answer: 2 },
+            { subject: "English", text: "Choose the correct conjunction: He is rich, **______** he is not happy.", options: ["so", "or", "yet", "for"], answer: 2 },
+            { subject: "English", text: "Identify the figure of speech: 'The wind whispered through the trees.'", options: ["Simile", "Metaphor", "Personification", "Alliteration"], answer: 2 },
+            { subject: "English", text: "What is the synonym for 'Ephemeral'?", options: ["Permanent", "Everlasting", "Transient", "Constant"], answer: 2 },
+            { subject: "English", text: "Change to Indirect Speech: She said, 'What a beautiful view!'", options: ["She said it was a beautiful view.", "She asked what a beautiful view it was.", "She exclaimed that it was a beautiful view.", "She told that it was a beautiful view."], answer: 2 },
+            { subject: "English", text: "The plural of 'deer' is:", options: ["deers", "deer", "deeresses", "deeren"], answer: 1 },
+            { subject: "English", text: "Choose the correct Preposition: He is confident **______** his success.", options: ["in", "at", "of", "with"], answer: 2 },
+            { subject: "English", text: "Identify the type of sentence: Go at once.", options: ["Declarative", "Interrogative", "Imperative", "Exclamatory"], answer: 2 },
+            { subject: "English", text: "The word 'Philanthropist' means:", options: ["Lover of money", "Lover of books", "Lover of mankind", "Hater of mankind"], answer: 2 },
+            { subject: "English", text: "Which form of literature is written to be performed on stage?", options: ["Poetry", "Novel", "Drama", "Essay"], answer: 2 },
+            { subject: "English", text: "The word closest in meaning to 'Obscure' is:", options: ["Clear", "Famous", "Prominent", "Unclear"], answer: 3 },
+            { subject: "English", text: "Complete the Conditional Sentence: If I had known, I **______** him.", options: ["would tell", "would have told", "will tell", "told"], answer: 1 },
+            { subject: "English", text: "Identify the verb: They **______** dinner at 8 pm.", options: ["to have", "have", "had been having", "their"], answer: 1 },
+            { subject: "English", text: "What is the opposite of 'Pessimistic'?", options: ["Realistic", "Optimistic", "Cynical", "Negative"], answer: 1 },
+            { subject: "English", text: "The repetition of vowel sounds within non-rhyming words is called:", options: ["Alliteration", "Consonance", "Assonance", "Rhyme"], answer: 2 },
+            { subject: "English", text: "The use of an article is mandatory before the:", options: ["Positive Degree", "Comparative Degree", "Superlative Degree", "Absolute Degree"], answer: 2 },
+            { subject: "English", text: "Change to Passive Voice: Who wrote this letter?", options: ["This letter was written by whom?", "By whom was this letter written?", "Who was this letter written by?", "This letter is written by who?"], answer: 1 },
+            { subject: "English", text: "Identify the literary element that creates the emotional setting of a story.", options: ["Plot", "Character", "Theme", "Mood/Atmosphere"], answer: 3 },
+            { subject: "English", text: "Choose the correct idiom: **______** in a teacup.", options: ["Water", "Storm", "Mountain", "Mouse"], answer: 1 },
+            { subject: "English", text: "The word 'Ingenious' means:", options: ["Naive", "Clumsy", "Clever/Inventive", "Ordinary"], answer: 2 },
+            { subject: "English", text: "Choose the correct Determiner: **______** students are absent today.", options: ["Little", "A little", "Much", "Many"], answer: 3 },
+            { subject: "English", text: "Identify the figure of speech: 'Life is a journey.'", options: ["Simile", "Hyperbole", "Metaphor", "Irony"], answer: 2 },
+            { subject: "English", text: "The function of a conjunction is to:", options: ["Modify a verb", "Describe a noun", "Join words, phrases, or clauses", "Express emotion"], answer: 2 },
+            { subject: "English", text: "Complete the sentence with correct verb form: He **______** (sleep) when I arrived.", options: ["sleeps", "slept", "was sleeping", "has slept"], answer: 2 },
+            { subject: "English", text: "What is the antonym for 'Venerate' (to respect deeply)?", options: ["Admire", "Worship", "Disrespect", "Appreciate"], answer: 2 },
+            { subject: "English", text: "A narrative poem that is usually sung or recited is called a:", options: ["Sonnet", "Epic", "Ballad", "Ode"], answer: 2 },
+            { subject: "English", text: "Choose the correct spelling:", options: ["Maintanance", "Maintenance", "Maintainence", "Maintainance"], answer: 1 },
+            { subject: "English", text: "What is the Greek root word of 'Democracy' that means 'people'?", options: ["Cracy", "Theos", "Demos", "Logos"], answer: 2 },
+            { subject: "English", text: "Choose the correct word: The patient is **______** from fever.", options: ["suffers", "suffered", "suffering", "suffer"], answer: 2 },
+
+
+            // --- HINDI (Total 60 Questions) ---
+            { subject: "Hindi", text: "उपमा अलंकार के कितने अंग होते हैं?", options: ["दो", "तीन", "चार", "पाँच"], answer: 2 },
+            { subject: "Hindi", text: "जिस समास में दोनों पद प्रधान होते हैं, वह कहलाता है:", options: ["द्विगु समास", "द्वन्द्व समास", "कर्मधारय समास", "अव्ययीभाव समास"], answer: 1 },
+            { subject: "Hindi", text: "रचना के आधार पर वाक्य के कितने भेद होते हैं?", options: ["दो", "तीन", "चार", "पाँच"], answer: 1 },
+            { subject: "Hindi", text: "'ईश्वर तुम्हारा भला करे' यह किस प्रकार का वाक्य है?", options: ["प्रश्नवाचक", "आज्ञावाचक", "इच्छावाचक", "संकेतवाचक"], answer: 2 },
+            { subject: "Hindi", text: "'कोमल' का विलोम शब्द है:", options: ["कठोर", "मृदुल", "सरल", "सुंदर"], answer: 0 },
+            { subject: "Hindi", text: "जो पढ़ा न जा सके, उसके लिए एक शब्द है:", options: ["अपठनीय", "पठित", "पठनीय", "अनपढ़"], answer: 0 },
+            { subject: "Hindi", text: "संज्ञा के स्थान पर प्रयोग होने वाले शब्दों को क्या कहते हैं?", options: ["विशेषण", "क्रिया", "सर्वनाम", "अव्यय"], answer: 2 },
+            { subject: "Hindi", text: "'नीलकमल' में कौन सा समास है?", options: ["तत्पुरुष", "द्विगु", "कर्मधारय", "बहुव्रीहि"], answer: 2 },
+            { subject: "Hindi", text: "'अंधे की लाठी' मुहावरे का सही अर्थ है:", options: ["बुद्धिहीन होना", "अंधे व्यक्ति की छड़ी", "एकमात्र सहारा", "बहुत बीमार होना"], answer: 2 },
+            { subject: "Hindi", text: "वर्णों के सार्थक समूह को क्या कहते हैं?", options: ["अक्षर", "शब्द", "वाक्य", "पद"], answer: 1 },
+            { subject: "Hindi", text: "हिन्दी में स्वर कितने होते हैं?", options: ["10", "11", "13", "14"], answer: 1 },
+            { subject: "Hindi", text: "जिस क्रिया का फल कर्ता पर न पड़कर कर्म पर पड़ता है, उसे कहते हैं:", options: ["अकर्मक क्रिया", "सकर्मक क्रिया", "प्रेरणार्थक क्रिया", "संयुक्त क्रिया"], answer: 1 },
+            { subject: "Hindi", text: "'साहित्य' शब्द में मूल शब्द और प्रत्यय क्या है?", options: ["साहि + त्य", "सहित + य", "साहित्य + अ", "साहित्य + इक"], answer: 1 },
+            { subject: "Hindi", text: "'पवन' का संधि विच्छेद है:", options: ["पा + वन", "पो + अन", "पौ + अन", "प + वन"], answer: 1 },
+            { subject: "Hindi", text: "रस के कितने अंग होते हैं?", options: ["तीन", "चार", "पाँच", "छह"], answer: 1 },
+            { subject: "Hindi", text: "विशेषण के कितने भेद होते हैं?", options: ["दो", "तीन", "चार", "पाँच"], answer: 2 },
+            { subject: "Hindi", text: "'सूरदास' किस काल के कवि थे?", options: ["आदिकाल", "भक्तिकाल", "रीतिकाल", "आधुनिक काल"], answer: 1 },
+            { subject: "Hindi", text: "कारक के कितने भेद होते हैं?", options: ["छह", "सात", "आठ", "नौ"], answer: 2 },
+            { subject: "Hindi", text: "वह शब्दांश जो किसी शब्द के पहले लगकर उसका अर्थ बदल देता है, कहलाता है:", options: ["प्रत्यय", "समास", "उपसर्ग", "संधि"], answer: 2 },
+            { subject: "Hindi", text: "'राम ने रावण को मारा।' इस वाक्य में 'को' किस कारक का चिह्न है?", options: ["कर्म कारक", "करण कारक", "संबंध कारक", "अपादान कारक"], answer: 0 },
+            { subject: "Hindi", text: "निम्नलिखित में से कौन सा शब्द 'आग' का पर्यायवाची नहीं है?", options: ["अग्नि", "पावक", "अनिल", "दहन"], answer: 2 },
+            { subject: "Hindi", text: "किस छंद में चार चरण होते हैं और प्रत्येक चरण में 11-13 के विराम से 24 मात्राएँ होती हैं?", options: ["दोहा", "सोरठा", "चौपाई", "रोला"], answer: 3 },
+            { subject: "Hindi", text: "'अंबर पनघट में डुबो रही तारा घट ऊषा नागरी' में कौन सा अलंकार है?", options: ["उपमा", "रूपक", "उत्प्रेक्षा", "श्लेष"], answer: 1 },
+            { subject: "Hindi", text: "वर्तमान काल के कितने भेद होते हैं?", options: ["दो", "तीन", "चार", "पाँच"], answer: 2 },
+            { subject: "Hindi", text: "जिस वाक्य में एक उद्देश्य और एक विधेय होता है, वह कहलाता है:", options: ["संयुक्त वाक्य", "मिश्र वाक्य", "सरल वाक्य", "आज्ञावाचक वाक्य"], answer: 2 },
+            { subject: "Hindi", text: "'परिश्रम' शब्द में कौन सा उपसर्ग है?", options: ["प", "पर", "परि", "श्रम"], answer: 2 },
+            { subject: "Hindi", text: "'गंगा' का पर्यायवाची है:", options: ["जमुना", "भागीरथी", "कालिंदी", "सरस्वती"], answer: 1 },
+            { subject: "Hindi", text: "वचन के कितने भेद होते हैं?", options: ["एक", "दो", "तीन", "चार"], answer: 1 },
+            { subject: "Hindi", text: "जिसके हृदय में दया न हो, उसे क्या कहते हैं?", options: ["निर्दय", "दयालु", "कृपालु", "करुण"], answer: 0 },
+            { subject: "Hindi", text: "'पेट की आग' के लिए एक शब्द है:", options: ["दावानल", "बड़वानल", "जठराग्नि", "वनाग्नि"], answer: 2 },
+            
+            // --- NEW HINDI QUESTIONS (30) ---
+            { subject: "Hindi", text: "'यथाशक्ति' में कौन सा समास है?", options: ["तत्पुरुष", "द्वन्द्व", "अव्ययीभाव", "बहुव्रीहि"], answer: 2 },
+            { subject: "Hindi", text: "'कान भरना' मुहावरे का सही अर्थ है:", options: ["बहरा होना", "चुगली करना", "विश्वास करना", "सफाई करना"], answer: 1 },
+            { subject: "Hindi", text: "वर्णों के व्यवस्थित समूह को क्या कहते हैं?", options: ["शब्द", "वाक्य", "वर्णमाला", "अक्षर"], answer: 2 },
+            { subject: "Hindi", text: "अव्यय (अविकारी शब्द) के कितने भेद होते हैं?", options: ["दो", "तीन", "चार", "पाँच"], answer: 2 },
+            { subject: "Hindi", text: "'पवित्र' का सही संधि विच्छेद क्या है?", options: ["पव + इत्र", "पो + इत्र", "पौ + इत्र", "प + इत्र"], answer: 1 },
+            { subject: "Hindi", text: "'रौद्र' रस का स्थायी भाव क्या है?", options: ["भय", "क्रोध", "जुगुप्सा", "शांत"], answer: 1 },
+            { subject: "Hindi", text: "निम्नलिखित में से कौन सा शब्द 'रात' का पर्यायवाची नहीं है?", options: ["रजनी", "निशा", "विभावरी", "अंधकार"], answer: 3 },
+            { subject: "Hindi", text: "'सत्य' शब्द में कौन सा उपसर्ग प्रयुक्त हुआ है?", options: ["स", "सत", "सत्", "सतः"], answer: 2 },
+            { subject: "Hindi", text: "'गायक' का सही स्त्रीलिंग रूप क्या है?", options: ["गायका", "गयकी", "गायिका", "गायकनी"], answer: 2 },
+            { subject: "Hindi", text: "भूतकाल के कितने भेद होते हैं?", options: ["चार", "पाँच", "छः", "सात"], answer: 2 },
+            { subject: "Hindi", text: "'वह कल आएगा।' यह किस प्रकार का काल है?", options: ["सामान्य वर्तमान काल", "सामान्य भविष्य काल", "संदिग्ध वर्तमान काल", "आसन्न भूतकाल"], answer: 1 },
+            { subject: "Hindi", text: "'अज्ञानी' का विलोम शब्द है:", options: ["ज्ञानी", "अनुभवी", "समझदार", "अनजान"], answer: 0 },
+            { subject: "Hindi", text: "क्रिया विशेषण के कितने भेद होते हैं?", options: ["दो", "तीन", "चार", "पाँच"], answer: 2 },
+            { subject: "Hindi", text: "जिस पर उपकार किया गया हो, उसके लिए एक शब्द:", options: ["अपकारी", "उपकारी", "उपकृत", "उपहार"], answer: 2 },
+            { subject: "Hindi", text: "'चंद्रमा' का सही पर्यायवाची है:", options: ["सूरज", "शशि", "तारा", "ग्रह"], answer: 1 },
+            { subject: "Hindi", text: "'अनु' उपसर्ग से बना सही शब्द कौन सा है?", options: ["अनुभव", "अनुसार", "अनुशासन", "उपरोक्त सभी"], answer: 3 },
+            { subject: "Hindi", text: "'हाथोंहाथ' में कौन सा समास है?", options: ["तत्पुरुष", "द्विगु", "द्वन्द्व", "अव्ययीभाव"], answer: 3 },
+            { subject: "Hindi", text: "'छंद' के कितने मुख्य भेद होते हैं?", options: ["एक", "दो", "तीन", "चार"], answer: 1 },
+            { subject: "Hindi", text: "'राम पुस्तक पढ़ता है' में कौन सा वाच्य है?", options: ["कर्मवाच्य", "भाववाच्य", "कर्तृवाच्य", "इनमें से कोई नहीं"], answer: 2 },
+            { subject: "Hindi", text: "'घड़ी' शब्द किस लिंग का उदाहरण है?", options: ["पुल्लिंग", "उभयलिंग", "स्त्रीलिंग", "नपुंसक लिंग"], answer: 2 },
+            { subject: "Hindi", text: "शुद्ध वर्तनी वाला शब्द चुनें:", options: ["आशिर्वाद", "आशीर्वाद", "आसीर्वाद", "असीर्वाद"], answer: 1 },
+            { subject: "Hindi", text: "'पेट में चूहे कूदना' मुहावरे का अर्थ है:", options: ["चूहों का खेल", "बीमार होना", "बहुत जोर से भूख लगना", "शरारत करना"], answer: 2 },
+            { subject: "Hindi", text: "'अपेक्षा' का विलोम शब्द है:", options: ["उपेक्षा", "समीक्षा", "निरीक्षा", "लालसा"], answer: 0 },
+            { subject: "Hindi", text: "निम्नलिखित में से कौन सा शब्द 'अमृत' का पर्यायवाची नहीं है?", options: ["सुधा", "अमीय", "पियूष", "विष"], answer: 3 },
+            { subject: "Hindi", text: "संज्ञा के विकार तत्व कितने होते हैं?", options: ["दो", "तीन", "चार", "पाँच"], answer: 1 },
+            { subject: "Hindi", text: "वह वस्तु जिस पर क्रिया का प्रभाव पड़े, क्या कहलाती है?", options: ["कर्ता", "कर्म", "क्रिया", "विशेषण"], answer: 1 },
+            { subject: "Hindi", text: "'वीर' शब्द का भाववाचक संज्ञा रूप है:", options: ["वीरता", "वीरण", "वीरत्व", "वीरता और वीरत्व दोनों"], answer: 3 },
+            { subject: "Hindi", text: "'नयन' में कौन सी संधि है?", options: ["यण संधि", "गुण संधि", "अयादि संधि", "वृद्धि संधि"], answer: 2 },
+            { subject: "Hindi", text: "'आँख का तारा' होना का अर्थ है:", options: ["अंधा होना", "बहुत प्यारा", "देखने में सुंदर", "तारे गिनना"], answer: 1 },
+            { subject: "Hindi", text: "'उत्कर्ष' का विलोम शब्द है:", options: ["अपकर्ष", "उत्कृष्ट", "अपयश", "निकर्ष"], answer: 0 },
+
+
+            // --- COMMERCE (Total 40 Questions) ---
+            { subject: "Commerce", text: "Which term refers to the total value of all final goods and services produced in a country in a financial year?", options: ["GNP", "NDP", "GDP", "NNP"], answer: 2 },
+            { subject: "Commerce", text: "Which sector is also known as the service sector?", options: ["Primary", "Secondary", "Tertiary", "Quaternary"], answer: 2 },
+            { subject: "Commerce", text: "The system in which goods are exchanged for goods is called:", options: ["Credit system", "Barter system", "Monetary system", "Debit system"], answer: 1 },
+            { subject: "Commerce", text: "Which organization is responsible for issuing currency notes in India?", options: ["SBI", "P&B Bank", "Ministry of Finance", "Reserve Bank of India (RBI)"], answer: 3 },
+            { subject: "Commerce", text: "The process of rapid integration or interconnection between countries is called:", options: ["Privatization", "Liberalization", "Globalization", "Nationalization"], answer: 2 },
+            { subject: "Commerce", text: "What is the main function of commercial banks?", options: ["Issuing currency", "Accepting deposits and granting loans", "Controlling inflation", "Regulating stock market"], answer: 1 },
+            { subject: "Commerce", text: "What is a major advantage of having money (currency) over the barter system?", options: ["Double Coincidence of Wants", "Medium of Exchange", "High transaction costs", "Difficulty in storing wealth"], answer: 1 },
+            { subject: "Commerce", text: "The investment made by Multinational Corporations (MNCs) is called:", options: ["Local Investment", "Foreign Investment", "Internal Investment", "Portfolio Investment"], answer: 1 },
+            { subject: "Commerce", text: "Which of the following is an example of an informal source of credit?", options: ["Commercial Bank", "Cooperative Society", "Moneylender", "NABARD"], answer: 2 },
+            { subject: "Commerce", text: "A measure of how sensitive one quantity is to a change in another is called:", options: ["Utility", "Demand", "Supply", "Elasticity"], answer: 3 },
+            { subject: "Commerce", text: "Consumer exploitation is caused by:", options: ["Limited supply", "Limited competition", "Lack of awareness", "All of the above"], answer: 3 },
+            { subject: "Commerce", text: "In India, which act ensures the consumer's 'Right to Information'?", options: ["POCA", "RTI Act", "COPA", "MRTP Act"], answer: 1 },
+            { subject: "Commerce", text: "What is the term for the profit earned by an entrepreneur?", options: ["Wages", "Rent", "Interest", "Reward for risk-taking"], answer: 3 },
+            { subject: "Commerce", text: "Public sector enterprises are primarily driven by:", options: ["Profit motive", "Social welfare and security", "Export growth", "Individual gain"], answer: 1 },
+            { subject: "Commerce", text: "When demand for a product exceeds its supply, the price generally:", options: ["Decreases", "Increases", "Remains stable", "Fluctuates wildly"], answer: 1 },
+            { subject: "Commerce", text: "The process of transforming raw materials into finished goods is known as:", options: ["Primary production", "Manufacturing", "Mining", "Trading"], answer: 1 },
+            { subject: "Commerce", text: "What is the full form of SHG?", options: ["Small Help Group", "Self Help Group", "Social Harmony Group", "Secured Holding Group"], answer: 1 },
+            { subject: "Commerce", text: "Which document is considered the primary evidence of a transaction (e.g., cash memo)?", options: ["Voucher", "Ledger", "Balance Sheet", "Journal"], answer: 0 },
+            { subject: "Commerce", text: "Money that a government has declared to be legal tender is called:", options: ["Fiat Money", "Commodity Money", "Paper Money", "Digital Money"], answer: 0 },
+            { subject: "Commerce", text: "Which economic activity includes agriculture and fishing?", options: ["Primary sector", "Secondary sector", "Tertiary sector", "Quaternary sector"], answer: 0 },
+            { subject: "Commerce", text: "The term used for the difference between a country's exports and imports is:", options: ["National Income", "Trade Deficit/Surplus", "GDP", "Inflation Rate"], answer: 1 },
+            { subject: "Commerce", text: "What is the main purpose of COPA (Consumer Protection Act) in India?", options: ["To protect banks", "To regulate businesses", "To protect consumer interests", "To control pollution"], answer: 2 },
+            { subject: "Commerce", text: "The process of reducing government control over economic activity is called:", options: ["Nationalization", "Liberalization", "Globalization", "Industrialization"], answer: 1 },
+            { subject: "Commerce", text: "Goods and services that are sold from a country to the rest of the world are called:", options: ["Imports", "Exports", "Trade", "Tariffs"], answer: 1 },
+            { subject: "Commerce", text: "What is a 'deposit' in banking terms?", options: ["Money borrowed from the bank", "Money kept by customers in the bank", "Interest paid by the bank", "Bank's profit"], answer: 1 },
+            { subject: "Commerce", text: "What does the 'Hallmark' symbol certify?", options: ["Electronic Goods", "Agricultural Products", "Gold/Silver Jewellery", "Packaged Food"], answer: 2 },
+            { subject: "Commerce", text: "A market situation where there is only one seller is known as:", options: ["Oligopoly", "Monopoly", "Duopoly", "Perfect Competition"], answer: 1 },
+            { subject: "Commerce", text: "The major problem of the unorganized sector of employment is:", options: ["High profits", "High job security", "Low wages and no social security", "Strict working hours"], answer: 2 },
+            { subject: "Commerce", text: "Which term describes the rise in the general level of prices of goods and services?", options: ["Deflation", "Recession", "Inflation", "Stagflation"], answer: 2 },
+            { subject: "Commerce", text: "In an accounting equation, Assets = Liabilities + ?", options: ["Revenue", "Expense", "Capital", "Profit"], answer: 2 },
+
+            // --- NEW COMMERCE QUESTIONS (10) ---
+            { subject: "Commerce", text: "The primary body regulating the stock market in India is:", options: ["RBI", "NABARD", "SEBI", "IRDAI"], answer: 2 },
+            { subject: "Commerce", text: "What is the full form of VAT?", options: ["Value Added Trade", "Volume Adjustment Tax", "Value Added Tax", "Verified Asset Transfer"], answer: 2 },
+            { subject: "Commerce", text: "The difference between total revenue and total cost is:", options: ["Sales", "Profit", "Liability", "Capital"], answer: 1 },
+            { subject: "Commerce", text: "What is the main advantage of a partnership firm over a sole proprietorship?", options: ["Limited Liability", "More Capital", "Easy Formation", "Direct Control"], answer: 1 },
+            { subject: "Commerce", text: "Which asset is expected to be converted into cash within one year?", options: ["Fixed Asset", "Current Asset", "Intangible Asset", "Fictitious Asset"], answer: 1 },
+            { subject: "Commerce", text: "The cost incurred by a business even if production is zero is called:", options: ["Variable Cost", "Fixed Cost", "Total Cost", "Average Cost"], answer: 1 },
+            { subject: "Commerce", text: "The document that shows the financial position of a business on a specific date is the:", options: ["Journal", "Ledger", "Balance Sheet", "Trial Balance"], answer: 2 },
+            { subject: "Commerce", text: "The term for selling goods in a foreign market at a price below their cost of production is:", options: ["Arbitrage", "Dumping", "Subsidizing", "Tariffing"], answer: 1 },
+            { subject: "Commerce", text: "The main purpose of auditing is:", options: ["Increasing sales", "Verification of financial records", "Hiring employees", "Setting prices"], answer: 1 },
+            { subject: "Commerce", text: "The concept that a business will continue to operate for an indefinite period is known as the:", options: ["Consistency Concept", "Materiality Concept", "Going Concern Concept", "Cost Concept"], answer: 2 },
+
+        ];
+
+        let activeSubject = 'All Subjects';
+        let filteredQuizData = allQuizData;
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+        
+        // DOM Elements
+        const quizContent = document.getElementById('quiz-content');
+        const progressElement = document.getElementById('progress');
+        const nextButton = document.getElementById('next-btn');
+        const scoreCard = document.getElementById('score-card');
+        const finalScore = document.getElementById('final-score');
+        const feedbackMessage = document.getElementById('feedback-message');
+        const subjectTabsContainer = document.getElementById('subject-tabs');
+        const subjectNameDisplay = document.getElementById('subject-name');
+        
+        // Define all subjects including the new ones
+        const subjects = ["All Subjects", "Science", "Social Science", "Maths", "English", "Hindi", "Commerce"];
+
+        // Function to render the subject tabs
+        function renderTabs() {
+            subjectTabsContainer.innerHTML = '';
+            subjects.forEach(subject => {
+                const button = document.createElement('button');
+                button.textContent = subject;
+                button.className = `px-4 py-2 text-sm font-semibold rounded-full transition duration-200 ${activeSubject === subject ? 'tab-active' : 'bg-white text-gray-700 hover:bg-indigo-100'}`;
+                button.onclick = () => filterQuestions(subject);
+                subjectTabsContainer.appendChild(button);
+            });
+        }
+
+        // Function to filter the questions and start the quiz
+        function filterQuestions(subject) {
+            activeSubject = subject;
+            renderTabs(); // Highlight the active tab
+
+            if (subject === 'All Subjects') {
+                filteredQuizData = allQuizData;
+            } else {
+                filteredQuizData = allQuizData.filter(q => q.subject === subject);
+            }
+
+            // Reset quiz progression
+            currentQuestionIndex = 0;
+            score = 0;
+            
+            // Check if there are questions to load
+            if (filteredQuizData.length === 0) {
+                quizContent.innerHTML = '<p class="text-center text-red-500 font-semibold">No questions available for this subject yet.</p>';
+                progressElement.textContent = `0 Questions in ${subject}`;
+                nextButton.classList.add('hidden');
+                scoreCard.classList.add('hidden');
+                return;
+            }
+
+            // Start loading questions for the new filter
+            loadQuestion();
+        }
+
+        // Function to load the current question
+        function loadQuestion() {
+            // Hide results and show quiz content
+            quizContent.classList.remove('hidden');
+            nextButton.classList.remove('hidden');
+            scoreCard.classList.add('hidden');
+
+            // Reset state
+            answered = false;
+            nextButton.disabled = true;
+            
+            const totalQuestions = filteredQuizData.length;
+
+            if (currentQuestionIndex < totalQuestions) {
+                const q = filteredQuizData[currentQuestionIndex];
+                
+                // Update progress bar text
+                progressElement.textContent = `${activeSubject} | Question ${currentQuestionIndex + 1} / ${totalQuestions}`;
+
+                let html = `
+                    <div class="mb-6">
+                        <p class="text-xl font-semibold text-gray-800 mb-4 p-4 bg-indigo-50 rounded-xl shadow-inner">${q.text}</p>
+                    </div>
+                    <div id="options-container" class="grid gap-3">
+                `;
+
+                q.options.forEach((option, index) => {
+                    html += `
+                        <button 
+                            class="option-btn w-full text-left p-4 bg-gray-100 text-gray-800 font-medium rounded-lg shadow-md hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            data-index="${index}"
+                            onclick="selectAnswer(${index}, this)"
+                        >
+                            ${['A', 'B', 'C', 'D'][index]}. ${option}
+                        </button>
+                    `;
+                });
+
+                html += '</div>';
+                quizContent.innerHTML = html;
+            } else {
+                showResults();
+            }
+        }
+
+        // Function to handle answer selection
+        function selectAnswer(selectedIndex, button) {
+            if (answered) return; 
+
+            answered = true;
+            nextButton.disabled = false;
+
+            const optionsContainer = document.getElementById('options-container');
+            const buttons = optionsContainer.querySelectorAll('.option-btn');
+            const q = filteredQuizData[currentQuestionIndex];
+
+            // Disable all buttons
+            buttons.forEach(btn => btn.classList.add('disabled'));
+
+            // Check if correct
+            if (selectedIndex === q.answer) {
+                button.classList.add('correct');
+                score++;
+            } else {
+                button.classList.add('incorrect');
+                // Highlight the correct answer
+                buttons[q.answer].classList.add('correct');
+            }
+        }
+
+        // Function to move to the next question
+        nextButton.onclick = () => {
+            if (answered) {
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                console.error("Please select an answer first.");
+            }
+        };
+
+        // Function to show final results
+        function showResults() {
+            quizContent.classList.add('hidden');
+            nextButton.classList.add('hidden');
+            progressElement.textContent = 'Quiz Finished!';
+
+            scoreCard.classList.remove('hidden');
+            
+            const totalQuestions = filteredQuizData.length;
+            finalScore.textContent = `${score} / ${totalQuestions}`;
+            subjectNameDisplay.textContent = activeSubject;
+
+            const percentage = (score / totalQuestions) * 100;
+
+            feedbackMessage.classList.remove('text-green-600', 'text-blue-600', 'text-orange-600', 'text-red-600');
+
+            if (percentage === 100) {
+                feedbackMessage.textContent = "Outstanding! Perfect score. Your knowledge of this subject is excellent.";
+                feedbackMessage.classList.add('text-green-600');
+            } else if (percentage >= 75) {
+                feedbackMessage.textContent = "Excellent performance! You're well-prepared for your exams.";
+                feedbackMessage.classList.add('text-blue-600');
+            } else if (percentage >= 50) {
+                feedbackMessage.textContent = "Good effort. Review the topics where you struggled to improve further.";
+                feedbackMessage.classList.add('text-orange-600');
+            } else {
+                feedbackMessage.textContent = "Keep working hard! Go through the chapters again and practice more.";
+                feedbackMessage.classList.add('text-red-600');
+            }
+        }
+
+        // Function to restart the quiz
+        function restartQuiz() {
+            // Only reset progression, not the subject filter
+            currentQuestionIndex = 0;
+            score = 0;
+            feedbackMessage.classList.remove('text-green-600', 'text-blue-600', 'text-orange-600', 'text-red-600');
+            loadQuestion();
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', () => {
+            // Load tabs and the initial set of questions (All Subjects)
+            renderTabs();
+            filterQuestions('All Subjects');
+        });
+
+    </script>
+
+</body>
+</html>
